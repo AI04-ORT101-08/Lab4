@@ -13,3 +13,4 @@
 - Weak test found: "saves an assignee and stores a blank one as null" only checked the POST response, so it would still pass if the DB write was wrong. Fixed to read the row back with Prisma.
 - Also noticed: the test "returns every task when no filter is given" passes before the feature exists. It is a regression guard, not an acceptance test, so I kept it but do not count it for US-05.
 - Chromium download for Playwright was very slow locally; E2E verified in CI instead (update this line once CI is green).
+- E2E caught a real collision: the new "Filter by assignee" label made getByLabel("Assignee") ambiguous (strict mode violation). Fixed the locator with `{ exact: true }` instead of loosening the test.
