@@ -7,3 +7,9 @@
 - First test script used a single `.env`, which would have run tests against the dev database; moved to `.env.test`.
 - (Add anything else you observe when you run it.)
 **What I would do differently:** write the failing test first, then the code.
+
+## Entry 2 - Testing with AI (Lab 4)
+- Wrote US-05 (filter by assignee) tests first; committed red (`test: US-05 acceptance tests (failing)`: 3 server + 1 client failing), then implemented. Tests were not modified during implementation.
+- Weak test found: "saves an assignee and stores a blank one as null" only checked the POST response, so it would still pass if the DB write was wrong. Fixed to read the row back with Prisma.
+- Also noticed: the test "returns every task when no filter is given" passes before the feature exists. It is a regression guard, not an acceptance test, so I kept it but do not count it for US-05.
+- Chromium download for Playwright was very slow locally; E2E verified in CI instead (update this line once CI is green).

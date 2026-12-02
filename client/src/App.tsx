@@ -12,6 +12,9 @@ export default function App() {
   const [status, setStatus] = useState<Status>("todo");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("All");
+  const people = [...new Set(tasks.map(t => t.assignee).filter((a): a is string => !!a))].sort();
+  const visible = filter === "All" ? tasks : tasks.filter(t => t.assignee === filter);
 
   const refresh = () => api.list().then(setTasks).catch(e => setError(e.message));
   useEffect(() => { refresh(); }, []);
@@ -56,12 +59,13 @@ export default function App() {
         <button type="submit">{editingId === null ? "Add" : "Save"}</button>
         {editingId !== null && <button type="button" onClick={reset}>Cancel</button>}
       </form>
+      <label>Filter by assignee{" "}<select value={filter} onChange={e => setFilter(e.target.value)}><option>All</option>{people.map(p => <option key={p}>{p}</option>)}</select></label>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
         {STATUSES.map(col => (
           <section key={col.key} aria-label={col.label}>
             <h2>{col.label}</h2>
-            {tasks.filter(t => t.status === col.key).map(t => (
+            {visible.filter(t => t.status === col.key).map(t => (
               <article key={t.id}>
                 <strong>{t.title}</strong>
                 <small>{t.assignee ?? "Unassigned"} · {new Date(t.createdAt).toLocaleDateString()}</small>
@@ -74,6 +78,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
