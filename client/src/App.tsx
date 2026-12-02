@@ -59,7 +59,7 @@ export default function App() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="board">
         {STATUSES.map(col => (
-          <section key={col.key}>
+          <section key={col.key} aria-label={col.label}>
             <h2>{col.label}</h2>
             {tasks.filter(t => t.status === col.key).map(t => (
               <article key={t.id}>
@@ -74,5 +74,6 @@ export default function App() {
     </main>
   );
 }
+
 
 
