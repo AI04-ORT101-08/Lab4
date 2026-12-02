@@ -54,8 +54,11 @@ describe("GET/PUT/DELETE /api/tasks/:id", () => {
     expect(await prisma.task.count()).toBe(0);
     expect((await request(app).delete(`/api/tasks/${t.id}`)).status).toBe(404);
   });
-  it("saves an assignee and stores a blank one as null", async () => {
-    expect((await request(app).post("/api/tasks").send({ title: "a", assignee: "Lan" })).body.assignee).toBe("Lan");
-    expect((await request(app).post("/api/tasks").send({ title: "b", assignee: " " })).body.assignee).toBeNull();
+  it("persists the assignee and stores a blank one as null (checked in the DB, not just the response)", async () => {
+    const a = await request(app).post("/api/tasks").send({ title: "a", assignee: "Lan" });
+    const b = await request(app).post("/api/tasks").send({ title: "b", assignee: " " });
+    expect((await prisma.task.findUniqueOrThrow({ where: { id: a.body.id } })).assignee).toBe("Lan");
+    expect((await prisma.task.findUniqueOrThrow({ where: { id: b.body.id } })).assignee).toBeNull();
   });
 });
+

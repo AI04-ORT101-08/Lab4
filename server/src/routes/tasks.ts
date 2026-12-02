@@ -10,8 +10,9 @@ function parseId(raw: string): number | null {
 }
 const bad = (res: Response, msg: string) => res.status(400).json({ error: msg });
 
-tasksRouter.get("/", async (_req, res) => {
-  res.json(await prisma.task.findMany({ orderBy: { createdAt: "asc" } }));
+tasksRouter.get("/", async (req, res) => {
+  const assignee = typeof req.query.assignee === "string" && req.query.assignee ? req.query.assignee : undefined;
+  res.json(await prisma.task.findMany({ where: assignee ? { assignee } : undefined, orderBy: { createdAt: "asc" } }));
 });
 
 tasksRouter.get("/:id", async (req, res) => {
@@ -46,4 +47,5 @@ tasksRouter.delete("/:id", async (req, res) => {
   await prisma.task.delete({ where: { id } });
   res.status(204).end();
 });
+
 
