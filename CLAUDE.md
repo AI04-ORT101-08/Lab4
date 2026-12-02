@@ -15,13 +15,15 @@ Single-board task tracker for small student teams. Entity: `Task` (title, assign
 - DB migrate: `npm run db:migrate` (creates `server/prisma/dev.db`)
 - Dev (API :3001 + client :5173): `npm run dev`
 - Build: `npm run build`
-- Test: `npm test`
+- Test (server Vitest+Supertest, client Vitest+RTL): `npm test`
+- E2E (Playwright, starts both servers, uses `server/.env.e2e` DB): `npm run test:e2e`
 - Lint / typecheck: `npm run lint`
 
 ## Structure
 ```
 client/src/   main.tsx, App.tsx, api.ts, styles.css
-server/src/   index.ts, app.ts, db.ts, validation.ts, routes/tasks.ts, *.test.ts
+server/src/   index.ts, app.ts, db.ts, validation.ts, routes/tasks.ts
+server/tests/ vitest API + unit tests; client/src/__tests__/ component tests; e2e/ Playwright
 server/prisma/schema.prisma
 docs/PRD.md
 ```
@@ -45,6 +47,11 @@ docs/PRD.md
 - One user story per branch and per PR. Branch name: `feat/us-XX-<name>`.
 - Use plan mode for anything touching several files; record the plan in `docs/notes/us-XX.md`.
 - No `any`: use Express types (`Response`, `Request`). A reviewer already flagged this once.
-- API tests live in `server/src/*.test.ts` and use `server/.env.test` (separate SQLite file); never test against the dev DB.
+- API tests live in `server/tests/*.test.ts` (Vitest + Supertest) and use a separate SQLite file `prisma/test.db`; never test against the dev DB.
 - The Express app is built in `server/src/app.ts` (`createApp`); `index.ts` only starts the server.
+
+- Never change tests to make them pass without asking. Tests describe required behaviour (PRD acceptance criteria); if a test looks wrong, stop and explain.
+- Test-first for new stories: failing tests are committed before the implementation. No special-casing test data.
+- CI (`.github/workflows/ci.yml`) must be green before merge.
+
 
