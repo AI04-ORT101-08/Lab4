@@ -46,3 +46,9 @@ As a user I get clear errors for bad input.
 
 ## Non-functional
 - The board shows 50 tasks in under 1 s on localhost.
+
+## US-05 Filter by assignee (promoted from Should to Must in Lab 4)
+As a team lead I can filter the board by assignee.
+- Given tasks assigned to Lan and Minh, when I request `GET /api/tasks?assignee=Lan`, then only Lan's tasks are returned.
+- Given no task is assigned to "Zed", when I request `GET /api/tasks?assignee=Zed`, then the API returns 200 and an empty list.
+- Given I pick "Lan" in the assignee filter on the board, then only Lan's tasks are shown in every column; picking "All" shows every task again.
